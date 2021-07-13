@@ -1,4 +1,4 @@
-This page describes how to deploy Alhena with a three node cluster.
+This page describes how to deploy Alhena with a three node Elasticsearch cluster on https://domainname.com/alhena, with Elasticsearch being accessible through https://domainname.com/alhena/db
 
 ## Specs
 
