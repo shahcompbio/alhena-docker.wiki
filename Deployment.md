@@ -23,176 +23,23 @@ Webserver Setup
 
 This setup describes a 3 node Elasticsearch instance (named es01, es02, es03). Adjust this setup as needed.
 
-In the `/db`
+In the `/db` folder, edit the following files:
 
-In a new directory for your docker-compose environment, create a file called `instances.yml` with the contents:
+* In `.env`, change the password `ELASTIC_PASSWORD` - this is the password needed to query the Elasticsearch API
+
 ```
-instances:
-  - name: es01
-    dns:
-      - es01
-      - localhost
-    ip:
-      - 127.0.0.1
-
-  - name: es02
-    dns:
-      - es02
-      - localhost
-    ip:
-      - 127.0.0.1
-
-  - name: es03
-    dns:
-      - es03
-      - localhost
-    ip:
-      - 127.0.0.1
-```
-
-Create another file called `.env` with contents (change password as needed):
-```
-COMPOSE_PROJECT_NAME=es
-CERTS_DIR=/usr/share/elasticsearch/config/certificates
 ELASTIC_PASSWORD=PleaseChangeMe
 ```
 
-Create `create-certs.yml` with contents:
-```
-version: '2.2'
+* In `docker-compose.yml`, update the filepaths in the volumes of each node (marked with !!!) to where the data will be stored on your system
 
-services:
-  create_certs:
-    container_name: create_certs
-    image: docker.elastic.co/elasticsearch/elasticsearch:7.9.0
-    command: >
-      bash -c '
-        if [[ ! -f /certs/bundle.zip ]]; then
-          bin/elasticsearch-certutil cert --silent --pem --in config/certificates/instances.yml -out /certs/bundle.zip;
-          unzip /certs/bundle.zip -d /certs;
-        fi;
-        chown -R 1000:0 /certs
-      '
-    user: "0"
-    working_dir: /usr/share/elasticsearch
-    volumes: ['certs:/certs', '.:/usr/share/elasticsearch/config/certificates']
-
-volumes: {"certs"}
-```
-
-Lastly, create a `docker-compose.yml` file with contents (making sure you edit places with `!!!` accordingly):
-```
-version: "3"
-services:
-  es01:
-    image: docker.elastic.co/elasticsearch/elasticsearch:<!!! version>
-    container_name: es01
-    environment:
-      - node.name=es01
-      - discovery.seed_hosts=es02,es03
-      - cluster.initial_master_nodes=es01,es02,es03
-      - cluster.name=docker-cluster
-      - bootstrap.memory_lock=true
-      - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
-      - search.max_buckets=50000
-      - http.max_content_length=500mb
-      - "path.repo=/usr/share/elasticsearch/backup"
-      - ELASTIC_PASSWORD=$ELASTIC_PASSWORD
-      - xpack.security.enabled=true
-      - xpack.security.http.ssl.enabled=true
-      - xpack.security.http.ssl.key=$CERTS_DIR/es01/es01.key
-      - xpack.security.http.ssl.certificate_authorities=$CERTS_DIR/ca/ca.crt
-      - xpack.security.http.ssl.certificate=$CERTS_DIR/es01/es01.crt
-      - xpack.security.transport.ssl.enabled=true
-      - xpack.security.transport.ssl.verification_mode=certificate
-      - xpack.security.transport.ssl.certificate_authorities=$CERTS_DIR/ca/ca.crt
-      - xpack.security.transport.ssl.certificate=$CERTS_DIR/es01/es01.crt
-      - xpack.security.transport.ssl.key=$CERTS_DIR/es01/es01.key
-
-    ulimits:
-      memlock:
-        soft: -1
-        hard: -1
-    volumes:
-      - <!!! path of one disk>:/usr/share/elasticsearch/data
-      - <!!! path of backup disk>:/usr/share/elasticsearch/backup
-      - certs:$CERTS_DIR
-    ports:
-      - 9200:9200
-    healthcheck:
-      test: curl --cacert $CERTS_DIR/ca/ca.crt -s https://localhost:9200 >/dev/null; if [[ $$? == 52 ]]; then echo 0; else echo 1; fi
-      interval: 30s
-      timeout: 10s
-      retries: 5
-
-  es02:
-    image: docker.elastic.co/elasticsearch/elasticsearch:<!!! version>
-    container_name: es02
-    environment:
-      - node.name=es02
-      - discovery.seed_hosts=es01,es03
-      - cluster.initial_master_nodes=es01,es02,es03
-      - cluster.name=docker-cluster
-      - bootstrap.memory_lock=true
-      - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
-      - search.max_buckets=50000
-      - http.max_content_length=500mb
-      - "path.repo=/usr/share/elasticsearch/backup"
-      - ELASTIC_PASSWORD=$ELASTIC_PASSWORD
-      - xpack.security.enabled=true
-      - xpack.security.http.ssl.enabled=true
-      - xpack.security.http.ssl.key=$CERTS_DIR/es02/es02.key
-      - xpack.security.http.ssl.certificate_authorities=$CERTS_DIR/ca/ca.crt
-      - xpack.security.http.ssl.certificate=$CERTS_DIR/es02/es02.crt
-      - xpack.security.transport.ssl.enabled=true
-      - xpack.security.transport.ssl.verification_mode=certificate
-      - xpack.security.transport.ssl.certificate_authorities=$CERTS_DIR/ca/ca.crt
-      - xpack.security.transport.ssl.certificate=$CERTS_DIR/es02/es02.crt
-      - xpack.security.transport.ssl.key=$CERTS_DIR/es02/es02.key
-    ulimits:
-      memlock:
-        soft: -1
-        hard: -1
-    volumes:
-      - <!!! path of second disk>:/usr/share/elasticsearch/data
-      - <!!! path of backup disk>:/usr/share/elasticsearch/backup
-      - certs:$CERTS_DIR
-  es03:
-  image: docker.elastic.co/elasticsearch/elasticsearch:<!!! version>
-  container_name: es03
-  environment:
-    - node.name=es03
-    - discovery.seed_hosts=es01,es02
-    - cluster.initial_master_nodes=es01,es02,es03
-    - cluster.name=docker-cluster
-    - bootstrap.memory_lock=true
-    - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
-    - search.max_buckets=50000
-    - http.max_content_length=500mb
-    - "path.repo=/usr/share/elasticsearch/backup"
-    - ELASTIC_PASSWORD=$ELASTIC_PASSWORD
-    - xpack.security.enabled=true
-    - xpack.security.http.ssl.enabled=true
-    - xpack.security.http.ssl.key=$CERTS_DIR/es03/es03.key
-    - xpack.security.http.ssl.certificate_authorities=$CERTS_DIR/ca/ca.crt
-    - xpack.security.http.ssl.certificate=$CERTS_DIR/es03/es03.crt
-    - xpack.security.transport.ssl.enabled=true
-    - xpack.security.transport.ssl.verification_mode=certificate
-    - xpack.security.transport.ssl.certificate_authorities=$CERTS_DIR/ca/ca.crt
-    - xpack.security.transport.ssl.certificate=$CERTS_DIR/es03/es03.crt
-    - xpack.security.transport.ssl.key=$CERTS_DIR/es03/es03.key
-    ulimits:
-      memlock:
-        soft: -1
-        hard: -1
-    volumes:
-      - <!!! path of third disk>:/usr/share/elasticsearch/data
-      - <!!! path of backup disk>:/usr/share/elasticsearch/backup
-      - certs:$CERTS_DIR
-
+```    
 volumes:
-  certs:
+      - /mnt/data3:/usr/share/elasticsearch/data
+      - /mnt/data4:/usr/share/elasticsearch/backup
+
 ```
+
 
 Now we generate the certificates
 ```
@@ -211,7 +58,7 @@ docker-compose up -d
 
 Curling the localhost URL with your credentials should return an introductory response:
 ```
-curl -k -u elastic:PleaseChangeMe -X GET -k https://localhost:9200
+curl -k -u elastic:PleaseChangeMe -XGET https://localhost:9200
 ```
 
 Response:
@@ -221,7 +68,7 @@ Response:
   "cluster_name" : "docker-cluster",
   "cluster_uuid" : "7KG9Po4hRQ-5GglViidmnQ",
   "version" : {
-    "number" : "7.9.0",
+    "number" : "7.13.3",
     "build_flavor" : "default",
     "build_type" : "docker",
     "build_hash" : "a479a2a7fce0389512d6a9361301708b92dff667",
@@ -249,7 +96,7 @@ Install the loading code
 pip install -e git://github.com/shahcompbio/alhenaloader.git#egg=alhenaloader
 ```
 
-Add these variables into your bash_profile (see Elasticsearch setup for values)
+Add these variables into your bash_profile - the password comes from your `db/.env` file
 ```
 export ALHENA_ES_USER=elastic
 export ALHENA_ES_PASSWORD=PleaseChangeMe
@@ -260,156 +107,88 @@ Run the initialization call - this will set up the default project (DLP) and any
 alhenaloader initialize
 ```
 
-Now you should be able to load the test data
+Now you should be able to load the test data (in `data`)
 ```
-alhenaloader --id TEST_123 load <path to test data>
-```
-
-
-## Webserver
-There are two parts too this setup - one is to actually get app (both graphQL and React) running inside the server using docker. The next is to connect the exposed port (localhost:5020, in this case) with the public URL using nginx.
-
-### Part 1 - App
-
-First we will build the graphQL layer:
-
-Checkout the code 
-```
-git clone https://github.com/shahcompbio/alhena-graphql
-```
-
-Build the image:
-```
-docker build . -t alhena-graphql
+alhenaloader --id TEST_123 load data
 ```
 
 
-Second, we will build the React layer:
+## App
 
+These instructions will run the application locally, connected to port 80.
 
-Checkout the code 
-```
-git clone https://github.com/shahcompbio/alhena
-```
+First, edit the following files in the `app` folder:
 
-In that directory, add an `.env` file with the following contents (change where necessary):
+* In `.env`, edit the REACT_APP_BASENAME and PUBLIC_URL to reflect the domain name where you want Alhena to be deployed.
+
 ```
 REACT_APP_BASENAME="/alhena"
-PUBLIC_URL="https://<!!! URL>/alhena"
+PUBLIC_URL="https://www.google.ca/alhena"
 ```
 
-Build docker image: 
+* In `.graphql.env`, edit `ES_PASSWORD` with the password you specified in `db/.env`, and `ELASTICSEARCH_NODE` with the domain name
+
 ```
-docker build . -t alhena-react --build-arg BUILD_FILE=".env"
-```
-
-Lastly, we will setup the docker containers.
-
-In a new directory, add the `docker-compose.yml` file
-
-``` 
-version: "3"
-services:
-    graphql:
-      container_name: alhena-graphql
-      image: alhena-graphql
-      env_file:
-        - graphql.env
-    frontend:
-      container_name: alhena-react
-      image: alhena-react
-      ports:
-        - "5020:80"
-      depends_on:
-        - graphql
-    redis:
-      image: redis
-      container_name: redis
-      ports:
-        - "6379:6379"
-      expose:
-        - 6379
-      volumes:
-        - /mnt/redis:/data
+ELASTICSEARCH_NODE=https://google.ca/alhena/db
 ```
 
-In the same directory, add a graphql.env file (edit `!!!` where appropriate)
+
+* In `docker-compose.yml`, edit `HOST` with the same URL you have in `ELASTICSEARCH_NODE`
 ```
-REDIS_HOST=redis
-REDIS_PORT=6379
-ES_USER=elastic
-ES_PASSWORD=<!!! Password for ES>
-ELASTICSEARCH_NODE=https://<!!! URL>/alhena/db
-REACT_APP_BASENAME=alhena
-SERVER_NAME=<!!! URL>
+ environment:
+      - HOST=https://www.google.ca/alhena/db
 ```
 
-You should be able to start the docker containers now:
+Then run the Dockerfile to build your specific React layer
+```
+docker build . -t alhena
+```
+
+Then you can run the app:
+
 ```
 docker-compose up -d
 ```
 
-### Part 2 - nginx
-We setup our webserver with nginx. Here are instructions on how to install that on your system. 
-`https://ubuntu.com/tutorials/install-and-configure-nginx#2-installing-nginx` 
+### nginx
 
-Here, we will connect the URL's port 443 to the app. In our production instances, we do that by adding a new file in `/etc/nginx/conf.d/` called default.conf, but you may already have the server block specified in a different file, so adjust as needed. 
+Lastly, in order to expose both the application and Elasticsearch publically, we will need to make some adjustments to the nginx layer on the webserver.
 
+Please note that we assume that this is already installed and setup with https. If you have not already done that, here are some resources we used to install nginx on our ubuntu systems:
+```
+https://ubuntu.com/tutorials/install-and-configure-nginx#2-installing-nginx
+
+https://certbot.eff.org/lets-encrypt/ubuntuxenial-nginx.html
+```
+
+In `nginx/nginx.conf`, we provided a file that sets up the server blocks needed for Alhena - this can be placed in `/etc/nginx/conf.d/`. This may clash if other server blocks exist.
+
+You may need to edit these parts:
+
+1. Update the server location for the Elasticsearch node if it is not located in the same place as your webserver:
 ```
 upstream alhena-db {
-        server  <!!! internal IP to ES>:9200;
+        server  localhost:9200;
         keepalive 15;
 }
-upstream alhena {
-      server localhost:5020;
-      keepalive 15;
-}
-server {
-   listen 80;
-   listen [::]:80;
-   server_name    <!!! URL>;
-   return         301 https://$server_name$request_uri;
-}
-server {
-        listen  443 ssl http2;
-        listen [::]:443 ssl http2;
+```
 
-        server_name     $hostname;
+2. Update the server_name with your proper domain name:
+```
+   server_name    www.google.ca;
+```
 
-        add_header Strict-Transport-Security "max-age=31536000; includeSubdomains; preload";
+3. Update the ssl_certificate and ssl_certificate_key, depending on how the SSLs were installed:
+```
         ssl_certificate /etc/ssl/certs/nginx-selfsigned.crt;
         ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
-
-
-        #include snippets/ssl-params.conf;
-
-        gzip on;
-        gzip_vary on;
-        gzip_types text/plain text/css text/javascript application/javascript application/x-javascript;
-        client_max_body_size 2M;
-
-        location /alhena/db/ {
-                rewrite ^/alhena/db/(.*)$         /$1     break;
-                proxy_pass      http://alhena-db;
-        }
-
-        location /alhena/ {
-                proxy_pass      http://alhena/;
-        }
-
-        location ~* \.(eot|ttf|woff|woff2)$ {
-            add_header Access-Control-Allow-Origin *;
-        }
-
-        location / {
-        root    /usr/share/nginx/html;
-        index  index.html index.htm;
-    }
-}
 ```
-After you make any changes to these files you will need to restart the service to apply those changes. Depending on what system you have that command might be something like "sudo service nginx restart" and then "sudo service nginx status" to make sure it's running.
 
-The final step involves creating certificates for your domain or IP. If you plan on using an IP, you'll need to create self signed certificate using Openssl and, more commonly, if you plan on using a domain you'll need to go through the instructions listed here https://certbot.eff.org/. The bot will install the certificates and alter your nginx file. Restart your nginx server. 
+After changes, make sure you restart nginx accordingly:
+```
+sudo service nginx restart
+```
+
 
 ### Troubleshooting 
 
