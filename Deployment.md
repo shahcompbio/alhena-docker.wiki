@@ -150,9 +150,9 @@ Then you can run the app:
 docker-compose up -d
 ```
 
-### nginx
+## nginx
 
-Lastly, in order to expose both the application and Elasticsearch publically, we will need to make some adjustments to the nginx layer on the webserver.
+Lastly, in order to expose both the application and Elasticsearch pubically, we will need to make some adjustments to the nginx layer on the webserver.
 
 Please note that we assume that this is already installed and setup with https. If you have not already done that, here are some resources we used to install nginx on our ubuntu systems:
 ```
