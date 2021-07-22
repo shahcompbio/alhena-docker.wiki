@@ -1,4 +1,4 @@
-v1.0.1
+v1.0.1 (July 22, 2021)
 * Fixed redirect on login bug
 * Fixed refresh on delete in admin panel
 * Fixed new account url bug
