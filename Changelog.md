@@ -2,6 +2,7 @@ v1.0.1
 * Fixed redirect on login bug
 * Fixed refresh on delete in admin panel
 * Fixed new account url bug
+
 v1.0.0
 * Login panel for restricted user read access. 
 * Administrative panel with ability to:
