@@ -139,7 +139,7 @@ ELASTICSEARCH_NODE=https://google.ca/alhena/db
       - HOST=https://www.google.ca/alhena/db
 ```
 
-Then run the Dockerfile to build your specific React layer
+Then run the [Dockerfile](https://github.com/shahcompbio/alhena-docker/blob/master/app/Dockerfile) to build your specific React layer
 ```
 docker build . -t alhena
 ```
