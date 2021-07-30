@@ -1,5 +1,6 @@
 v1.0.2 (unreleased)
 * Add support for masked chromosome regions with state -1
+* Cleanup React code of unused variables
 
 v1.0.1 (July 22, 2021)
 * Fixed redirect on login bug
