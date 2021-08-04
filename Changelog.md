@@ -1,4 +1,4 @@
-v1.0.2 (unreleased)
+v1.0.2 (August 4, 2021)
 * Add support for masked chromosome regions with state -1
 * Cleanup React code of unused variables
 
