@@ -1,3 +1,8 @@
+v.1.0.3 (August 16, 2021)
+* Better UI usability like larger fonts, back button features, larger right hand navigation
+* Search by cell ID feature
+* Added local min/max bars on data filters 
+
 v1.0.2 (August 4, 2021)
 * Add support for masked chromosome regions with state -1
 * Cleanup React code of unused variables
