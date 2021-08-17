@@ -109,7 +109,7 @@ alhenaloader initialize
 
 Now you should be able to load the test data (in `data`)
 ```
-alhenaloader --id TEST_123 load data
+alhenaloader --id TEST_123 load  --library testLibrary --sample testSample --description test --qc data
 ```
 
 
