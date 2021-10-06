@@ -1,3 +1,6 @@
+v1.0.4 (unreleased)
+- Highlighting of recently loaded/reloaded analyses
+
 v.1.0.3 (August 16, 2021)
 * Better UI usability like larger fonts, back button features, larger right hand navigation
 * Search by cell ID feature
