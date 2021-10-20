@@ -1,5 +1,12 @@
-v1.0.4 (unreleased)
-- Highlighting of recently loaded/reloaded analyses
+v1.0.4 (Oct 20, 2021)
+* Restyled administrative panel
+* Fixed bug where project couldn't be created
+* Switched text validation library in administrative panel
+* Add new panels in preparation for dynamic labelling
+* Restyled dashboard selection table
+* Fixed bug that prevented more than one categorical value from being selected
+* Fixed resizing bug
+* Refactor querying from graphQL
 
 v.1.0.3 (August 16, 2021)
 * Better UI usability like larger fonts, back button features, larger right hand navigation
