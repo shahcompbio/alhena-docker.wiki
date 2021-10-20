@@ -40,3 +40,12 @@ To update, just reinstall alhenaloader
 ```
 pip install -e git://github.com/shahcompbio/alhenaloader.git#egg=alhenaloader
 ```
+
+NOTE: For v1.0.4, please make sure you run the appropriate updater
+
+```
+pip install -e git://github.com/shahcompbio/alhenaloader.git@v1.0.4#egg=alhenaloader
+
+
+alhenaloader update-to-v104
+```
